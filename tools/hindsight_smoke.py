@@ -157,6 +157,11 @@ def run_test(test_id: str, args) -> dict:
             "tools_called": [c.get("tool") for c in calls],
             "passed_deterministic": grade.get("passed"),
             "judge_checks_skipped": len(assertions) - len(config["assertions"]),
+            # A test with judge checks is not decided until those are graded (from "calls", no rerun).
+            "passed": grade.get("passed") if len(assertions) == len(config["assertions"]) else (
+                False if not grade.get("passed") else None),
+            "judge_checks": [a for a in assertions if "judge" in a["type"]],
+            "calls": calls,
             "checks": grade.get("checks", grade.get("assertions")),
         }
 
